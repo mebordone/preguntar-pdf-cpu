@@ -26,7 +26,7 @@ El perfil de hardware del CSV sigue los cortes del paper para CPU: H0 por debajo
 - citas verificadas sobre citas emitidas, si el pasaje citado estaba entre los 3 mejores, y si la página esperada entró en esos 3
 - RAM pico del proceso que tiene el modelo
 
-Una corrida de ejemplo, en un escritorio de 31 GB con la GPU apagada para la medición, está en `resultados/`. La misma máquina, con la RTX 3090, está en los archivos `*-gpu` de esa carpeta.
+Hay tres corridas en `resultados/`: un escritorio Ryzen 9 con la GPU apagada, la misma máquina con la RTX 3090 (`*-gpu`), y una notebook i5-10210U con 15.4 GB de RAM (`*-notebook-tp`).
 
 ## Instalación
 
