@@ -26,7 +26,7 @@ El perfil de hardware del CSV sigue los cortes del paper para CPU: H0 por debajo
 - citas verificadas sobre citas emitidas, si el pasaje citado estaba entre los 3 mejores, y si la página esperada entró en esos 3
 - RAM pico del proceso que tiene el modelo
 
-Una corrida de ejemplo, en un escritorio de 31 GB con la GPU apagada para la medición, está en `resultados/`.
+Una corrida de ejemplo, en un escritorio de 31 GB con la GPU apagada para la medición, está en `resultados/`. La misma máquina, con la RTX 3090, está en los archivos `*-gpu` de esa carpeta.
 
 ## Instalación
 
@@ -59,7 +59,14 @@ python -m rag16 lote preguntas.json
 python -m rag16 informe
 ```
 
-Eso escribe `corridas-<hostname>.csv` e `informe-<hostname>.md` en la raíz. Otra computadora genera otros nombres y no pisa los archivos ajenos.
+Sin `--gpu` la corrida queda en CPU. Con `--gpu` el modelo va a la placa y los archivos se llaman `corridas-<hostname>-gpu.csv` e `informe-<hostname>-gpu.md`.
+
+```bash
+python -m rag16 lote preguntas.json --gpu
+python -m rag16 informe --gpu
+```
+
+El comando sin `--gpu` escribe `corridas-<hostname>.csv` e `informe-<hostname>.md` en la raíz. Otra computadora genera otros nombres y no pisa los archivos ajenos.
 
 Una pregunta suelta:
 

@@ -55,9 +55,13 @@ INSTRUCCIONES = (
 )
 
 
-def ruta_csv() -> Path:
+def _sufijo(gpu: bool) -> str:
+    return "-gpu" if gpu else ""
+
+
+def ruta_csv(gpu: bool = False) -> Path:
     host = socket.gethostname().split(".")[0]
-    return Path(f"corridas-{host}.csv")
+    return Path(f"corridas-{host}{_sufijo(gpu)}.csv")
 
 
 def performance_score(prompt_tps: float, gen_tps: float, ttft_ms: float) -> float | None:

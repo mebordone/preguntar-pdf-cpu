@@ -23,11 +23,11 @@ def _exigir_modelos(ollama: Ollama, modelo: str, embedder: str) -> None:
             raise SystemExit(f"Falta {nombre}. En esta máquina: ollama pull {nombre}")
 
 
-def _indice(pdf: Path, modelo: str, embedder: str):
-    ollama = Ollama()
+def _indice(pdf: Path, modelo: str, embedder: str, gpu: bool):
+    ollama = Ollama(gpu=gpu)
     _exigir_modelos(ollama, modelo, embedder)
     indice = indexar(pdf, ollama, embedder)
-    equipo = describir_equipo(ollama.version())
+    equipo = describir_equipo(ollama.version(), gpu=gpu)
     return ollama, indice, equipo
 
 
@@ -37,7 +37,7 @@ def _item(pregunta: str, ident: str = "manual") -> dict:
 
 def cmd_preguntar(args: argparse.Namespace) -> int:
     pdf = Path(args.pdf)
-    ollama, indice, equipo = _indice(pdf, args.modelo, args.embedder)
+    ollama, indice, equipo = _indice(pdf, args.modelo, args.embedder, args.gpu)
     fila = correr_pregunta(
         ollama,
         indice,
@@ -54,7 +54,7 @@ def cmd_preguntar(args: argparse.Namespace) -> int:
 def cmd_comparar(args: argparse.Namespace, item: dict | None = None, contexto=None) -> int:
     pdf = Path(args.pdf)
     if contexto is None:
-        contexto = _indice(pdf, args.modelo, args.embedder)
+        contexto = _indice(pdf, args.modelo, args.embedder, args.gpu)
     ollama, indice, equipo = contexto
     item = item or _item(args.pregunta)
     print(f"\n== {item.get('id', '')}: {item['pregunta']}")
@@ -70,7 +70,7 @@ def cmd_comparar(args: argparse.Namespace, item: dict | None = None, contexto=No
             equipo=equipo,
         )
         imprimir_resultado(fila)
-        anexar_fila(ruta_csv(), fila)
+        anexar_fila(ruta_csv(args.gpu), fila)
         fallo = fallo or bool(fila.get("error"))
     return 1 if fallo else 0
 
@@ -82,11 +82,17 @@ def cmd_lote(args: argparse.Namespace) -> int:
         pdf = asegurar_pdf()
     if not pdf.exists():
         raise SystemExit(f"No está el PDF {pdf}")
-    ruta = ruta_csv()
+    ruta = ruta_csv(args.gpu)
     if ruta.exists():
         ruta.unlink()
-    contexto = _indice(pdf, args.modelo, args.embedder)
-    ns = argparse.Namespace(pdf=str(pdf), modelo=args.modelo, embedder=args.embedder, pregunta="")
+    contexto = _indice(pdf, args.modelo, args.embedder, args.gpu)
+    ns = argparse.Namespace(
+        pdf=str(pdf),
+        modelo=args.modelo,
+        embedder=args.embedder,
+        pregunta="",
+        gpu=args.gpu,
+    )
     fallo = 0
     for item in data["preguntas"]:
         fallo = max(fallo, cmd_comparar(ns, item=item, contexto=contexto))
@@ -95,10 +101,10 @@ def cmd_lote(args: argparse.Namespace) -> int:
 
 
 def cmd_informe(args: argparse.Namespace) -> int:
-    origen = Path(args.csv) if args.csv else ruta_csv()
+    origen = Path(args.csv) if args.csv else ruta_csv(args.gpu)
     if not origen.exists():
         raise SystemExit(f"No está {origen}. Corré antes: python -m rag16 lote preguntas.json")
-    destino = Path(args.salida) if args.salida else ruta_informe()
+    destino = Path(args.salida) if args.salida else ruta_informe(args.gpu)
     escribir_informe(origen, destino)
     print(destino.resolve())
     return 0
@@ -108,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     comun = argparse.ArgumentParser(add_help=False)
     comun.add_argument("--modelo", default=MODELO)
     comun.add_argument("--embedder", default=EMBEDDER)
+    comun.add_argument("--gpu", action="store_true", help="corre el modelo en la GPU")
 
     parser = argparse.ArgumentParser(prog="rag16")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -127,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     lote.add_argument("preguntas")
     lote.set_defaults(func=cmd_lote)
 
-    informe = sub.add_parser("informe")
+    informe = sub.add_parser("informe", parents=[comun])
     informe.add_argument("csv", nargs="?")
     informe.add_argument("--salida")
     informe.set_defaults(func=cmd_informe)

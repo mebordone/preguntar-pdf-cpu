@@ -73,9 +73,15 @@ class MedidorRam:
         return round(self.pico / (1024 * 1024), 1)
 
 
+# 0 deja todas las capas en CPU. Un número alto las sube todas a la GPU.
+NUM_GPU_CPU = 0
+NUM_GPU_TODAS = 999
+
+
 class Ollama:
-    def __init__(self, host: str = "http://127.0.0.1:11434"):
+    def __init__(self, host: str = "http://127.0.0.1:11434", gpu: bool = False):
         self.host = host.rstrip("/")
+        self.num_gpu = NUM_GPU_TODAS if gpu else NUM_GPU_CPU
 
     def version(self) -> str:
         try:
@@ -120,7 +126,7 @@ class Ollama:
             "prompt": "ok",
             "stream": False,
             "keep_alive": 0,
-            "options": {"num_predict": 1, "num_gpu": 0, "num_ctx": 512},
+            "options": {"num_predict": 1, "num_gpu": self.num_gpu, "num_ctx": 512},
         }
         with _post(f"{self.host}/api/generate", payload, timeout=180) as resp:
             resp.read()
@@ -142,7 +148,7 @@ class Ollama:
             "options": {
                 "temperature": 0.1,
                 "num_ctx": 4096,
-                "num_gpu": 0,
+                "num_gpu": self.num_gpu,
                 "num_predict": num_predict,
             },
         }

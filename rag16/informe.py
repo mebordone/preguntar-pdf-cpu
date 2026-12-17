@@ -28,14 +28,30 @@ COLUMNAS = [
 ]
 
 
-def ruta_informe() -> Path:
+def ruta_informe(gpu: bool = False) -> Path:
     host = socket.gethostname().split(".")[0]
-    return Path(f"informe-{host}.md")
+    sufijo = "-gpu" if gpu else ""
+    return Path(f"informe-{host}{sufijo}.md")
 
 
 def _leer(path: Path) -> list[dict]:
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def _linea_perfil(equipo: dict) -> str:
+    perfil = equipo.get("perfil_h", "")
+    ram = equipo.get("ram_gb", "")
+    if equipo.get("accelerator_type") == "GPU":
+        return f"- RAM: {ram} GB. Perfil {perfil} con la GPU."
+    return f"- RAM: {ram} GB. Perfil {perfil} con acelerador forzado a CPU."
+
+
+def _linea_gpu(equipo: dict) -> str:
+    nombre = equipo.get("gpu_detectada", "")
+    if equipo.get("accelerator_type") == "GPU":
+        return f"- GPU usada: {nombre}"
+    return f"- GPU detectada y no usada: {nombre}"
 
 
 def escribir_informe(csv_path: Path, salida: Path) -> None:
@@ -64,8 +80,8 @@ def escribir_informe(csv_path: Path, salida: Path) -> None:
         "## Equipo",
         "",
         f"- CPU: {equipo.get('cpu_name', '')} ({equipo.get('cpu_arch', '')})",
-        f"- RAM: {equipo.get('ram_gb', '')} GB. Perfil {equipo.get('perfil_h', '')} con acelerador forzado a CPU.",
-        f"- GPU detectada y no usada: {equipo.get('gpu_detectada', '')}",
+        _linea_perfil(equipo),
+        _linea_gpu(equipo),
         f"- Kernel: {equipo.get('kernel', '')}",
         f"- Runtime: {equipo.get('runtime', '')} {equipo.get('runtime_version', '')}",
         f"- Modelo: {equipo.get('modelo', '')}. Embeddings: {equipo.get('embedder', '')}.",
