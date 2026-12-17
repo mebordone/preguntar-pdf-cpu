@@ -87,4 +87,10 @@ cp corridas-<hostname>.csv informe-<hostname>.md resultados/
 
 El indexado con `bge-m3` en CPU tarda la primera vez. Queda en `cache/` y no se versiona. Si el PDF no tiene texto seleccionable, el programa avisa y no hace OCR. Si la RAM no alcanza, la fila guarda el error. No se reintenta con GPU.
 
-Licencia MIT.
+## Documentos
+
+- [docs/apps-locales.md](docs/apps-locales.md): relevamiento de aplicaciones locales de chat con documentos, al 10 de diciembre de 2026, con resumen en inglés al inicio. / Survey of local apps for chatting with documents, as of 10 Dec 2026, with an English summary at the top.
+
+## Licencia / License
+
+El código es MIT (`LICENSE`). Los documentos de `docs/` son CC BY 4.0 (`docs/LICENSE-CC-BY-4.0.txt`). / The code is MIT (`LICENSE`). The documents in `docs/` are CC BY 4.0 (`docs/LICENSE-CC-BY-4.0.txt`).
