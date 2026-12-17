@@ -1,0 +1,30 @@
+{
+  "pdf": "datos/guia-aaip-ia-responsable.pdf",
+  "preguntas": [
+    {
+      "id": "cita",
+      "pregunta": "¿En qué lugar y fecha dice la guía que debe citarse este documento?",
+      "pagina": 4
+    },
+    {
+      "id": "unesco",
+      "pregunta": "Según la guía, ¿cómo define la UNESCO a las tecnologías de inteligencia artificial?",
+      "pagina": 12
+    },
+    {
+      "id": "sensores",
+      "pregunta": "Según la guía, ¿qué hacen los sensores en un sistema de inteligencia artificial?",
+      "pagina": 14
+    },
+    {
+      "id": "no-inferencia",
+      "pregunta": "¿Qué derecho de no inferencia y revisión humana describe la guía en el proyecto de ley de la AAIP?",
+      "pagina": 47
+    },
+    {
+      "id": "modelo-16gb",
+      "pregunta": "¿Qué modelo de lenguaje recomienda la guía para una notebook de 16 GB de RAM sin placa de video?",
+      "sin_respuesta": true
+    }
+  ]
+}

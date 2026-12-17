@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+cache/
+datos/*.pdf
+/corridas-*.csv
+/informe-*.md
+/Prototipo preguntar a un PDF en equipos modestos.md
